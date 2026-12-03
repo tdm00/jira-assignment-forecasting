@@ -119,7 +119,9 @@ export function jiraChanges({ items, staff, scheduled, settings }: ChangeInput):
       changes.push({ kind: 'architect', key: item.key, from: item.architect.trim(), to });
     }
     const open = s?.state === 'planned' || s?.state === 'in-progress';
-    if (settings.exportForecastDates && open && s.start && s.end) {
+    // Dates set by hand are an explicit edit, so they are sent even when forecast dates are off.
+    const pinned = !!(item.pinStart && item.pinEnd);
+    if ((settings.exportForecastDates || pinned) && open && s.start && s.end) {
       if (s.start !== item.startDate) {
         changes.push({ kind: 'targetStart', key: item.key, from: item.startDate, to: s.start });
       }

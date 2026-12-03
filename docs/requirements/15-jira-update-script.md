@@ -43,14 +43,15 @@ Rank: ABC-4 to ABC-9
 
 ## What counts as a change
 
-| Change       | Detected when                                                                                                                                                           |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Story points | The value differs from the Jira CSV that was imported.                                                                                                                  |
-| SLA days     | The value differs from the Jira CSV that was imported.                                                                                                                  |
-| Architect    | The architect shown on the row differs from Jira. That includes a grid pick, Auto, a crew pool, and auto-assign. Done items export only a grid pick.                    |
-| Target start | The forecast start of an open (planned or in-progress) item differs from the Jira start date. Done and unscheduled items are not changed.                               |
-| Target end   | The forecast end of an open item differs from the Jira end (due) date.                                                                                                  |
-| Plan order   | Rows were dragged out of Jira rank order. Only the fewest items needed are moved; each is ranked after its new predecessor (or before the first unmoved item if first). |
+| Change       | Detected when                                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Story points | The value differs from the Jira CSV that was imported.                                                                                                                    |
+| SLA days     | The value differs from the Jira CSV that was imported.                                                                                                                    |
+| Architect    | The architect shown on the row differs from Jira. That includes a grid pick, Auto, a crew pool, and auto-assign. Done items export only a grid pick.                      |
+| Target start | The forecast start of an open (planned or in-progress) item differs from the Jira start date. Done and unscheduled items are not changed.                                 |
+| Target end   | The forecast end of an open item differs from the Jira end (due) date.                                                                                                    |
+| Timeline     | Dates set on the Gantt timeline are the forecast, so they are sent as target start and end even when **Target dates** is off. The drag also sets SLA to the working days. |
+| Plan order   | Rows were dragged out of Jira rank order. Only the fewest items needed are moved; each is ranked after its new predecessor (or before the first unmoved item if first).   |
 
 Changing a value and then setting it back is not a change.
 

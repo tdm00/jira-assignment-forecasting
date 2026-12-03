@@ -163,6 +163,52 @@ test.describe('forecasting workflow', () => {
     expect(text).toContain('Story Points: 5 to 13');
   });
 
+  test('drags bars to set dates (REQ-GNT-012, REQ-GNT-013, REQ-GNT-014, REQ-GNT-015)', async ({
+    page,
+  }) => {
+    // Week zoom: 12px a day, so every bar in the test stays on screen.
+    const day = 12;
+    const drag = async (fromX: number, y: number, dx: number) => {
+      await page.mouse.move(fromX, y);
+      await page.mouse.down();
+      await page.mouse.move(fromX + dx, y, { steps: 6 });
+      await page.mouse.up();
+    };
+
+    // Move A-1 two days later; A-2 (same architect) queues after it.
+    const a1 = page.getByTestId('bar-A-1');
+    let box = (await a1.boundingBox())!;
+    await drag(box.x + box.width / 2, box.y + box.height / 2, 2 * day);
+    await expect(a1).toHaveAttribute('data-start', '2026-11-11');
+    await expect(a1).toHaveAttribute('data-end', '2026-11-14');
+    await expect(a1).toHaveClass(/is-pinned/);
+    await expect(page.getByTestId('fstart-A-1')).toHaveText('Nov 11');
+    await expect(page.getByTestId('bar-A-2')).toHaveAttribute('data-start', '2026-11-16');
+
+    // Drag the end edge one day later: Nov 11 to 15 has two working days (closure on the 11th).
+    await page.waitForTimeout(400); // bars slide into place
+    box = (await a1.boundingBox())!;
+    await drag(box.x + box.width - 2, box.y + box.height / 2, day);
+    await expect(a1).toHaveAttribute('data-end', '2026-11-15');
+    await expect(page.getByTestId('sla-A-1')).toHaveValue('2');
+
+    // An item with no estimate has no bar; drawing across its row creates one.
+    await page.getByTestId('sla-B-1').fill('');
+    await page.getByTestId('sp-B-1').fill('');
+    await expect(page.getByTestId('bar-B-1')).toHaveCount(0);
+    const cell = (await page.getByTestId('gantt-B-1').boundingBox())!;
+    const today = (await page.getByTestId('gantt-B-1').locator('.gantt-today').boundingBox())!;
+    await drag(today.x + day / 2, cell.y + cell.height / 2, 3 * day);
+    await expect(page.getByTestId('bar-B-1')).toHaveAttribute('data-start', '2026-11-09');
+    await expect(page.getByTestId('bar-B-1')).toHaveAttribute('data-end', '2026-11-12');
+
+    // Double-click returns A-1 to the forecast.
+    await page.waitForTimeout(400);
+    await a1.dblclick();
+    await expect(a1).toHaveAttribute('data-start', '2026-11-09');
+    await expect(a1).not.toHaveClass(/is-pinned/);
+  });
+
   test('restores the session after reload (REQ-PER-002)', async ({ page }) => {
     await page.getByTestId('sla-B-1').fill('1');
     await page.reload();

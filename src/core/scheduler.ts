@@ -328,6 +328,26 @@ export function schedule(input: ScheduleInput): Map<string, ScheduledItem> {
     const architect = nameOf(resolved);
     const staffId = resolved.kind === 'staff' ? resolved.staff.id : null;
     const common = { key: item.key, architect, staffId, suggested, assignedVia: via, role };
+    const state = isInProgress ? 'in-progress' : 'planned';
+
+    // Dates set by hand hold as-is; the architect is busy through the pinned end.
+    if (item.pinStart && item.pinEnd) {
+      const start = item.pinStart;
+      const end = item.pinEnd;
+      const key = capKey(resolved);
+      if (key) {
+        free.set(key, maxDate(free.get(key) ?? forecastStart, addDays(end, 1)));
+      }
+      result.set(item.key, {
+        ...common,
+        state,
+        start,
+        end,
+        workingDays: cal.countWorkingDays(start, end, staffId),
+        flags: flags.filter((f) => f !== 'no-estimate'),
+      });
+      return;
+    }
 
     if (resolved.kind === 'none' || days === null) {
       result.set(item.key, {
@@ -351,7 +371,7 @@ export function schedule(input: ScheduleInput): Map<string, ScheduledItem> {
 
     result.set(item.key, {
       ...common,
-      state: isInProgress ? 'in-progress' : 'planned',
+      state,
       start,
       end,
       workingDays: cal.countWorkingDays(start, end, staffId),

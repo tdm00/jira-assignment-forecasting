@@ -1,5 +1,5 @@
 import { DEFAULT_JIRA_SERVER } from './jiraScript';
-import { todayIso } from '../core/calendar';
+import { WorkCalendar, todayIso } from '../core/calendar';
 import { moveItem, moveWithinVisible, sortByRank } from '../core/rank';
 import type { Baseline } from '../core/compare';
 import { crewKey, findStaffMember, normalizeName } from '../core/scheduler';
@@ -39,6 +39,8 @@ export type Action =
   | { type: 'moveItem'; activeKey: string; overKey: string }
   | { type: 'moveWithinVisible'; key: string; delta: -1 | 1; visibleKeys: string[] }
   | { type: 'updateItem'; key: string; patch: ItemPatch }
+  | { type: 'setItemDates'; key: string; start: IsoDate; end: IsoDate; staffId: string | null }
+  | { type: 'clearItemDates'; key: string }
   | { type: 'resetOrder' }
   | { type: 'setCrewSlot'; crew: string; role: PoolRole; staffId: string | null }
   | { type: 'toggleCrewAssignment'; crew: string; staffId: string }
@@ -233,6 +235,29 @@ export function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         items: state.items.map((i) => (i.key === action.key ? { ...i, ...action.patch } : i)),
+      };
+    case 'setItemDates': {
+      const [start, end] =
+        action.end < action.start ? [action.end, action.start] : [action.start, action.end];
+      const cal = new WorkCalendar(state.closures, state.vacations);
+      const slaDays = Math.max(1, cal.countWorkingDays(start, end, action.staffId));
+      return {
+        ...state,
+        items: state.items.map((i) =>
+          i.key === action.key ? { ...i, pinStart: start, pinEnd: end, slaDays } : i,
+        ),
+      };
+    }
+    case 'clearItemDates':
+      return {
+        ...state,
+        items: state.items.map((i) => {
+          if (i.key !== action.key) return i;
+          const next = { ...i };
+          delete next.pinStart;
+          delete next.pinEnd;
+          return next;
+        }),
       };
     case 'resetOrder':
       return { ...state, items: sortByRank(state.items) };

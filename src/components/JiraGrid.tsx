@@ -136,6 +136,32 @@ interface RowProps {
   onKeyboardMove: (key: string, delta: -1 | 1) => void;
 }
 
+/** Target date cell: the hand-set date when there is one, marked when it differs from Jira. */
+function TargetDateCell({
+  value,
+  jira,
+  pinned,
+  testId,
+}: {
+  value: IsoDate | null;
+  jira: IsoDate | null;
+  pinned: boolean;
+  testId: string;
+}) {
+  const edited = pinned && value !== jira;
+  return (
+    <td
+      className={`col-date${edited ? ' is-edited' : ''}`}
+      data-testid={testId}
+      title={
+        edited ? `Set on the timeline. Jira: ${jira ? formatMedium(jira) : 'blank'}` : undefined
+      }
+    >
+      {formatShort(value)}
+    </td>
+  );
+}
+
 const SortableRow = memo(function SortableRow(p: RowProps) {
   const { item, s, staff, dispatch } = p;
   const {
@@ -253,8 +279,22 @@ const SortableRow = memo(function SortableRow(p: RowProps) {
           onChange={(v) => dispatch({ type: 'updateItem', key: item.key, patch: { slaDays: v } })}
         />
       </td>
-      {!p.compact && <td className="col-date">{formatShort(item.startDate)}</td>}
-      {!p.compact && <td className="col-date">{formatShort(item.endDate)}</td>}
+      {!p.compact && (
+        <TargetDateCell
+          value={item.pinStart ?? item.startDate}
+          jira={item.startDate}
+          pinned={!!item.pinStart}
+          testId={`tstart-${item.key}`}
+        />
+      )}
+      {!p.compact && (
+        <TargetDateCell
+          value={item.pinEnd ?? item.endDate}
+          jira={item.endDate}
+          pinned={!!item.pinEnd}
+          testId={`tend-${item.key}`}
+        />
+      )}
       <td
         className="col-date col-forecast"
         data-testid={`fstart-${item.key}`}
@@ -290,6 +330,9 @@ const SortableRow = memo(function SortableRow(p: RowProps) {
           vacations={p.vacations}
           forecastStart={p.forecastStart}
           ghost={p.baselineEntry}
+          editable={s?.state !== 'done'}
+          staffId={s?.staffId ?? null}
+          dispatch={dispatch}
         />
       </td>
     </tr>
@@ -321,7 +364,11 @@ export function JiraGrid({
       if (s.start) dates.push(s.start);
       if (s.end) dates.push(s.end);
     }
-    for (const i of items) if (i.endDate) dates.push(i.endDate);
+    for (const i of items) {
+      if (i.endDate) dates.push(i.endDate);
+      if (i.pinStart) dates.push(i.pinStart);
+      if (i.pinEnd) dates.push(i.pinEnd);
+    }
     for (const r of Object.values(reference?.items ?? {})) {
       if (r.start) dates.push(r.start);
       if (r.end) dates.push(r.end);
