@@ -1373,6 +1373,65 @@ select {
     0 0 0 4px var(--danger);
 }
 
+.gantt-cell.is-editable.is-empty {
+  cursor: crosshair;
+}
+
+.gantt-cell.is-editable .gantt-bar {
+  cursor: grab;
+  touch-action: none;
+}
+
+.gantt-cell.is-editable .gantt-bar.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  opacity: 0.85;
+  z-index: 2;
+}
+
+.gantt-bar:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.gantt-bar__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 1;
+}
+
+.gantt-bar__handle--start {
+  left: 0;
+}
+
+.gantt-bar__handle--end {
+  right: 0;
+}
+
+.gantt-bar__handle:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Dates set by hand: a solid inner rule marks them. */
+.gantt-bar.is-pinned {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+.gantt-bar.is-pinned.is-late {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.75),
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--danger);
+}
+
+.col-date.is-edited {
+  color: var(--primary);
+  font-weight: 600;
+}
+
 .gantt-due {
   position: absolute;
   top: 14px;

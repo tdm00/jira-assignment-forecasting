@@ -435,3 +435,26 @@ describe('zoom', () => {
     expect(parseFloat(bar())).toBeLessThan(parseFloat(week));
   });
 });
+
+describe('editing dates on the timeline (REQ-GNT-014)', () => {
+  it('moves a bar with the keyboard, reflows the queue, and returns to the forecast', async () => {
+    const user = await setup();
+    await user.click(screen.getByRole('checkbox', { name: 'Compact' }));
+    screen.getByTestId('bar-A-1').focus();
+    await user.keyboard('{ArrowRight}');
+    expect([fstart('A-1'), fend('A-1')]).toEqual(['Nov 10', 'Nov 13']);
+    expect(screen.getByTestId('tstart-A-1')).toHaveTextContent('Nov 10');
+    expect(screen.getByTestId('tstart-A-1')).toHaveClass('is-edited');
+    // Nov 10 to 13 skips the closure on the 11th: three working days.
+    expect(screen.getByTestId('sla-A-1')).toHaveValue(3);
+    expect(fstart('A-2')).toBe('Nov 16');
+    expect(screen.getByTestId('bar-A-1')).toHaveClass('is-pinned');
+
+    await user.keyboard('{Shift>}{ArrowRight}{/Shift}');
+    expect(fend('A-1')).toBe('Nov 14');
+
+    await user.keyboard('{Delete}');
+    expect([fstart('A-1'), fend('A-1')]).toEqual(['Nov 9', 'Nov 12']);
+    expect(screen.getByTestId('tstart-A-1')).not.toHaveClass('is-edited');
+  });
+});

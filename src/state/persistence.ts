@@ -1,4 +1,5 @@
 import Papa from 'papaparse';
+import { isValidIsoDate } from '../core/calendar';
 import type { JiraItem, ScheduledItem } from '../core/types';
 import { defaultSettings, type AppState } from './store';
 
@@ -51,11 +52,19 @@ export function coerceState(raw: unknown): AppState {
     staff: raw.staff as AppState['staff'],
     vacations: raw.vacations as AppState['vacations'],
     closures: raw.closures as AppState['closures'],
-    items: (raw.items as JiraItem[]).map((i, idx) => ({
-      ...i,
-      architectOverride: i.architectOverride ?? null,
-      fileIndex: i.fileIndex ?? idx,
-    })),
+    items: (raw.items as JiraItem[]).map((i, idx) => {
+      const item: JiraItem = {
+        ...i,
+        architectOverride: i.architectOverride ?? null,
+        fileIndex: i.fileIndex ?? idx,
+      };
+      // Hand-set dates are only kept as a valid pair.
+      if (!isValidIsoDate(String(item.pinStart)) || !isValidIsoDate(String(item.pinEnd))) {
+        delete item.pinStart;
+        delete item.pinEnd;
+      }
+      return item;
+    }),
     settings: { ...defaultSettings(), ...(settings as Partial<AppState['settings']>) },
     jiraFileName: typeof raw.jiraFileName === 'string' ? raw.jiraFileName : null,
     crewAssignments: Array.isArray(raw.crewAssignments)

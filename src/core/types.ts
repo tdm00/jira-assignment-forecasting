@@ -39,6 +39,12 @@ export interface JiraItem {
   rank: string;
   /** Position in the original file, used as a rank tie-breaker. */
   fileIndex: number;
+  /**
+   * Dates set by hand on the Gantt. When both are set on an open item, the
+   * forecast uses them as-is and they are written to the target start and end.
+   */
+  pinStart?: IsoDate;
+  pinEnd?: IsoDate;
   /** Estimates as imported from Jira; edits are measured against these. */
   jira?: { storyPoints: number | null; slaDays: number | null };
 }
