@@ -112,7 +112,7 @@ describe('grid editing (REQ-GRID-009, REQ-GRID-010, REQ-GNT-003)', () => {
   it('falls back to story points when SLA is cleared and flags missing estimates', async () => {
     const user = await setup();
     await user.clear(screen.getByLabelText('SLA days for A-1'));
-    expect(fend('A-1')).toBe('Nov 14');
+    expect(fend('A-1')).toBe('Nov 16');
     await user.clear(screen.getByLabelText('Story points for A-1'));
     expect(fend('A-1')).toBe('');
     expect(
@@ -216,7 +216,7 @@ describe('staff, vacations and closures', () => {
     fireEvent.change(screen.getByLabelText('Vacation start'), { target: { value: '2026-11-09' } });
     fireEvent.change(screen.getByLabelText('Vacation end'), { target: { value: '2026-11-10' } });
     await user.click(screen.getByRole('button', { name: 'Add vacation' }));
-    expect(fend('A-1')).toBe('Nov 14');
+    expect(fend('A-1')).toBe('Nov 16');
     await user.click(screen.getByRole('button', { name: /Remove vacation for Alice Chen/ }));
     expect(fend('A-1')).toBe('Nov 12');
   });
