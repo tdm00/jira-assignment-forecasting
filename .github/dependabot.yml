@@ -8,7 +8,15 @@ updates:
     commit-message:
       prefix: fix(deps)
       prefix-development: chore(deps-dev)
+    # TypeScript 7 waits until typescript-eslint supports it (its peer range is <6.1.0).
+    # Remove this once typescript-eslint accepts TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
+      # React and its types must move together, or npm ci fails on peer ranges.
+      react:
+        patterns: [react, react-dom, '@types/react', '@types/react-dom']
       dev-dependencies:
         dependency-type: development
   - package-ecosystem: github-actions
